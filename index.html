@@ -1,414 +1,342 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>محاسبه تایم متراژ</title>
-<style>
-  * {
-    -webkit-box-sizing: border-box;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: Tahoma, Arial, sans-serif;
-    background: #f5f7fa;
-    color: #222;
-    padding: 12px;
-    font-size: 15px;
-    font-weight: 600;
-  }
-  h2 {
-    color: #0d3b66;
-    text-align: center;
-    margin: 10px 0 18px;
-    font-size: 18px;
-    font-weight: 700;
-  }
-  .table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.08);
-  }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    background: #fff;
-    min-width: 360px;
-  }
-  th, td {
-    border: 1px solid #c8d6e5;
-    padding: 12px 8px;
-    text-align: center;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  th {
-    background: #0d3b66;
-    color: #fff;
-    font-weight: 700;
-    font-size: 13px;
-  }
-  td:first-child {
-    text-align: right;
-    background: #f8fbfd;
-    font-size: 13px;
-    padding-right: 12px;
-    font-weight: 700;
-  }
-  input {
-    width: 100%;
-    padding: 10px 6px;
-    text-align: center;
-    border: 1.5px solid #b8c9db;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: 700;
-    background: #fff;
-    font-family: inherit;
-    cursor: pointer;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  input:focus {
-    outline: none;
-    border-color: #3a7bd5;
-    box-shadow: 0 0 0 3px rgba(58,123,213,.15);
-    cursor: text;
-  }
-  input[readonly] {
-    background: #eef2f7;
-    color: #5a6c7d;
-    border-color: #d4dee8;
-    cursor: default;
-  }
-  input[readonly]:focus {
-    border-color: #d4dee8;
-    box-shadow: none;
-  }
-  .result {
-    font-weight: 700;
-    color: #0d3b66;
-    background: #eaf3fb !important;
-    font-size: 15px;
-  }
-  .save-status {
-    text-align: center;
-    font-size: 12px;
-    color: #5a6c7d;
-    margin: 8px 0 0;
-    height: 18px;
-    font-weight: 600;
-  }
-  .save-status.ok { color: #2e7d32; }
-  @media (max-width: 420px) {
-    body { padding: 8px; font-size: 14px; }
-    h2 { font-size: 16px; margin: 8px 0 14px; }
-    th, td { padding: 10px 6px; font-size: 13px; }
-    td:first-child { font-size: 12px; }
-    input { padding: 9px 4px; font-size: 15px; }
-    .result { font-size: 14px; }
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#173b57">
+  <title>محاسبه تایم و متراژ حفاری</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173042;
+      --muted: #657887;
+      --line: #d8e1e7;
+      --panel: #ffffff;
+      --page: #f1f5f8;
+      --blue: #173b57;
+      --blue-soft: #eaf1f6;
+      --red: #c62828;
+      --red-soft: #fff3f2;
+      --green: #176b4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font-family: Tahoma, Arial, "Noto Sans Arabic", sans-serif;
+      line-height: 1.55;
+      padding: max(12px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom));
+    }
+    .app { width: min(100%, 720px); margin: 0 auto; }
+    .top {
+      background: linear-gradient(135deg, #173b57, #285d7a);
+      color: white;
+      border-radius: 17px;
+      padding: 18px 16px 15px;
+      box-shadow: 0 5px 18px rgba(23,59,87,.13);
+    }
+    h1 { font-size: clamp(18px, 5vw, 23px); line-height: 1.5; margin: 0 0 7px; }
+    .subtitle { font-size: 12px; opacity: .9; line-height: 1.8; }
+    .instructions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      margin: 12px 0; padding: 10px 12px; font-size: 12px; color: var(--muted);
+    }
+    .legend { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 13px; height: 13px; border-radius: 4px; background: var(--red-soft); border: 1px solid #e59a9a; }
+    .lock { color: #71818d; font-size: 13px; }
+    .table-wrap { overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 3px 14px rgba(30,60,80,.05); }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    col.label-col { width: 48%; }
+    col.shift-col { width: 26%; }
+    thead th {
+      background: var(--blue); color: white; padding: 12px 6px; font-size: 14px; font-weight: 700;
+      border-left: 1px solid rgba(255,255,255,.17);
+    }
+    thead th:first-child { text-align: right; font-size: 12px; font-weight: 500; }
+    tbody th, tbody td { border-top: 1px solid var(--line); padding: 9px 7px; vertical-align: middle; }
+    tbody th { text-align: right; font-size: 12px; font-weight: 600; line-height: 1.55; color: #344b5c; }
+    tbody td { text-align: center; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    tbody tr:nth-child(even) { background: #f9fbfc; }
+    .unit { display: block; font-size: 10px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+    .editable {
+      display: block; width: 100%; min-width: 0; height: 40px; padding: 5px 3px;
+      border: 1px solid #e5a4a4; border-radius: 9px; background: var(--red-soft);
+      color: var(--red); font: 700 16px Tahoma, Arial, sans-serif; text-align: center;
+      direction: ltr; outline: none; box-shadow: inset 0 1px 2px rgba(120,20,20,.04);
+      -webkit-appearance: none; appearance: none;
+    }
+    .editable:focus { border: 2px solid var(--red); background: #fff; box-shadow: 0 0 0 3px rgba(198,40,40,.12); }
+    .output { color: #155c83; background: #f0f6fa; border-radius: 8px; min-height: 36px; display: flex; align-items: center; justify-content: center; padding: 5px 2px; direction: ltr; }
+    .output.textual { direction: rtl; font-size: 12px; line-height: 1.5; }
+    .fixed { color: #526b7a; }
+    .calculated-label::after { content: "  ◈"; color: #93a6b3; font-size: 10px; }
+    .actions { display: flex; gap: 9px; margin: 12px 0 8px; }
+    button {
+      flex: 1; min-height: 43px; border: 0; border-radius: 11px; padding: 9px 12px;
+      font: 600 13px Tahoma, Arial, sans-serif; cursor: pointer; touch-action: manipulation;
+    }
+    .reset { color: #314b5b; background: #e1e9ee; }
+    .print { color: white; background: var(--blue); }
+    .footnote { text-align: center; font-size: 11px; color: var(--muted); padding: 8px 5px 2px; line-height: 1.8; }
+    .status { text-align: center; color: var(--green); font-size: 11px; min-height: 18px; }
+    @media (max-width: 390px) {
+      col.label-col { width: 46%; }
+      col.shift-col { width: 27%; }
+      tbody th { font-size: 11px; padding: 8px 5px; }
+      tbody td { padding: 7px 4px; }
+      .editable { height: 38px; font-size: 15px; }
+      .output { font-size: 13px; }
+      .output.textual { font-size: 11px; }
+    }
+    @media print {
+      body { background: white; padding: 0; }
+      .app { width: 100%; }
+      .top { background: white; color: #173042; border: 1px solid #aaa; box-shadow: none; }
+      .instructions, .actions, .status { display: none; }
+      .table-wrap { box-shadow: none; }
+      .editable { background: white; border: 1px solid #bbb; color: #222; }
+      .output { background: white; color: #222; }
+    }
+  </style>
 </head>
 <body>
+  <main class="app">
+    <header class="top">
+      <h1>محاسبه تایم و متراژ حفاری</h1>
+      <div class="subtitle">شرکت پارس هیدرولیک صنعت ترک · پروژه‌های اکتشافی معادن<br>دستگاه‌های هیدرولیکی HD70 – HD90 – HD230</div>
+    </header>
 
-<h2>محاسبه تایم متراژ</h2>
+    <section class="instructions" aria-label="راهنما">
+      <span class="legend"><span class="swatch"></span> سلول قرمز: ورودی قابل ویرایش</span>
+      <span class="legend"><span class="lock">🔒</span> سایر سلول‌ها: قفل و محاسباتی</span>
+      <span>پس از ورود عدد، Enter به ورودی بعدی همان شیفت می‌رود.</span>
+    </section>
 
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th></th>
-        <th>شیفت روز</th>
-        <th>شیفت شب</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>متراژ ابتدای شیفت</td>
-        <td><input id="d_start" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="75"></td>
-        <td><input id="n_start" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="98"></td>
-      </tr>
-      <tr>
-        <td>متراژ انتهای شیفت</td>
-        <td><input id="d_end" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="98"></td>
-        <td><input id="n_end" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="136"></td>
-      </tr>
-      <tr>
-        <td>متراژ شیفت</td>
-        <td id="d_meterage" class="result"></td>
-        <td id="n_meterage" class="result"></td>
-      </tr>
-      <tr>
-        <td>کل شیفت ساعت 12 ساعت</td>
-        <td><input id="d_shift" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="12" readonly></td>
-        <td><input id="n_shift" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="12" readonly></td>
-      </tr>
-      <tr>
-        <td>تعداد ران شیفت</td>
-        <td><input id="d_runs" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="11"></td>
-        <td><input id="n_runs" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="15"></td>
-      </tr>
-      <tr>
-        <td>تایم بین هر ران دقیقه</td>
-        <td><input id="d_between" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="10" readonly></td>
-        <td><input id="n_between" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="10" readonly></td>
-      </tr>
-      <tr>
-        <td>تایم آف بودن به ساعت</td>
-        <td><input id="d_off" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="2"></td>
-        <td><input id="n_off" type="number" step="0.1" inputmode="decimal" pattern="[0-9.]*" value="0"></td>
-      </tr>
-      <tr>
-        <td>زمان حفاری ران 3 متری به دقیقه</td>
-        <td id="d_out3" class="result"></td>
-        <td id="n_out3" class="result"></td>
-      </tr>
-      <tr>
-        <td>طول ران دلخواه به سانتیمتر</td>
-        <td><input id="d_len" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="120"></td>
-        <td><input id="n_len" type="number" step="1" inputmode="numeric" pattern="[0-9]*" value="80"></td>
-      </tr>
-      <tr>
-        <td>زمان حفاری ران دلخواه به دقیقه</td>
-        <td id="d_outCustom" class="result"></td>
-        <td id="n_outCustom" class="result"></td>
-      </tr>
-      <tr>
-        <td>زمان حفاری ران دلخواه به ساعت</td>
-        <td id="d_outCustomHours" class="result"></td>
-        <td id="n_outCustomHours" class="result"></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+    <section class="table-wrap">
+      <table aria-label="جدول محاسبه تایم و متراژ">
+        <colgroup><col class="label-col"><col class="shift-col"><col class="shift-col"></colgroup>
+        <thead>
+          <tr>
+            <th>فقط اعداد قرمز را وارد کنید</th>
+            <th>شیفت روز</th>
+            <th>شیفت شب</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">متراژ ابتدای شیفت</th>
+            <td><input class="editable" id="day-start" data-shift="day" data-order="0" aria-label="متراژ ابتدای شیفت روز" inputmode="decimal" autocomplete="off" value="95"></td>
+            <td><input class="editable" id="night-start" data-shift="night" data-order="0" aria-label="متراژ ابتدای شیفت شب" inputmode="decimal" autocomplete="off" value="100"></td>
+          </tr>
+          <tr>
+            <th scope="row">متراژ انتهای شیفت</th>
+            <td><input class="editable" id="day-end" data-shift="day" data-order="1" aria-label="متراژ انتهای شیفت روز" inputmode="decimal" autocomplete="off" value="100"></td>
+            <td><input class="editable" id="night-end" data-shift="night" data-order="1" aria-label="متراژ انتهای شیفت شب" inputmode="decimal" autocomplete="off" value="102"></td>
+          </tr>
+          <tr>
+            <th scope="row" class="calculated-label">متراژ شیفت</th>
+            <td><div class="output" id="day-meters">5</div></td>
+            <td><div class="output" id="night-meters">2</div></td>
+          </tr>
+          <tr>
+            <th scope="row">کل شیفت <span class="unit">ساعت</span></th>
+            <td class="fixed">12</td>
+            <td class="fixed">12</td>
+          </tr>
+          <tr>
+            <th scope="row">تعداد ران شیفت</th>
+            <td><input class="editable" id="day-runs" data-shift="day" data-order="2" aria-label="تعداد ران شیفت روز" inputmode="decimal" autocomplete="off" value="2"></td>
+            <td><input class="editable" id="night-runs" data-shift="night" data-order="2" aria-label="تعداد ران شیفت شب" inputmode="decimal" autocomplete="off" value="3"></td>
+          </tr>
+          <tr>
+            <th scope="row" class="calculated-label">تایم بین هر ران <span class="unit">دقیقه</span></th>
+            <td><div class="output" id="day-gap">5</div></td>
+            <td><div class="output" id="night-gap">5</div></td>
+          </tr>
+          <tr>
+            <th scope="row">تایم آف بودن <span class="unit">ساعت</span></th>
+            <td><input class="editable" id="day-off" data-shift="day" data-order="3" aria-label="تایم آف بودن شیفت روز" inputmode="decimal" autocomplete="off" value="2"></td>
+            <td><input class="editable" id="night-off" data-shift="night" data-order="3" aria-label="تایم آف بودن شیفت شب" inputmode="decimal" autocomplete="off" value="1"></td>
+          </tr>
+          <tr>
+            <th scope="row" class="calculated-label">زمان حفاری ران ۳ متری <span class="unit">دقیقه</span></th>
+            <td><div class="output" id="day-time3">355</div></td>
+            <td><div class="output" id="night-time3">970</div></td>
+          </tr>
+          <tr>
+            <th scope="row">طول ران دلخواه <span class="unit">سانتی‌متر</span></th>
+            <td><input class="editable" id="day-length" data-shift="day" data-order="4" aria-label="طول ران دلخواه شیفت روز" inputmode="decimal" autocomplete="off" value="120"></td>
+            <td><input class="editable" id="night-length" data-shift="night" data-order="4" aria-label="طول ران دلخواه شیفت شب" inputmode="decimal" autocomplete="off" value="80"></td>
+          </tr>
+          <tr>
+            <th scope="row" class="calculated-label">زمان حفاری ران دلخواه <span class="unit">دقیقه</span></th>
+            <td><div class="output" id="day-time-custom">140</div></td>
+            <td><div class="output" id="night-time-custom">260</div></td>
+          </tr>
+          <tr>
+            <th scope="row" class="calculated-label">زمان حفاری ران دلخواه <span class="unit">ساعت و دقیقه</span></th>
+            <td><div class="output textual" id="day-time-text">2 ساعت و 20 دقیقه</div></td>
+            <td><div class="output textual" id="night-time-text">4 ساعت و 20 دقیقه</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
 
-<div id="saveStatus" class="save-status"></div>
+    <div class="actions">
+      <button type="button" class="reset" id="reset">بازگردانی اعداد اولیه</button>
+      <button type="button" class="print" id="print">چاپ / ذخیره PDF</button>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <footer class="footnote">محاسبات در همین صفحه انجام می‌شود و برای استفاده به اینترنت نیاز نیست.<br>مقادیر واردشده در همین مرورگر ذخیره می‌شوند.</footer>
+  </main>
 
-<script>
-  var STORAGE_KEY = 'drilling_time_calc_v1';
+  <script>
+    "use strict";
+    const defaults = {
+      day:   { start: 95, end: 100, runs: 2, off: 2, length: 120 },
+      night: { start: 100, end: 102, runs: 3, off: 1, length: 80 }
+    };
+    const values = JSON.parse(JSON.stringify(defaults));
+    const storageKey = "drilling-time-meterage-v1";
 
-  var EDITABLE_IDS = [
-    'd_start', 'd_end', 'd_runs', 'd_off', 'd_len',
-    'n_start', 'n_end', 'n_runs', 'n_off', 'n_len'
-  ];
-
-  function storageAvailable() {
-    try {
-      var test = '__test__';
-      window.localStorage.setItem(test, test);
-      window.localStorage.removeItem(test);
-      return true;
-    } catch (e) {
-      return false;
+    function normalizeDigits(value) {
+      return String(value)
+        .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+        .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+        .replace(/[٫,]/g, ".")
+        .replace(/٬/g, "");
     }
-  }
+    function numberFromInput(value) {
+      const s = normalizeDigits(value).trim();
+      if (!s) return null;
+      const n = Number(s);
+      return Number.isFinite(n) ? n : null;
+    }
+    function mround(value, multiple) {
+      if (!Number.isFinite(value) || !Number.isFinite(multiple) || multiple === 0) return null;
+      if (value !== 0 && multiple !== 0 && Math.sign(value) !== Math.sign(multiple)) return null;
+      const result = Math.round(value / multiple) * multiple;
+      return Math.abs(result) < 1e-9 ? 0 : Number(result.toFixed(6));
+    }
+    function fmt(value) {
+      if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+      return Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
+    }
+    function setText(id, value) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = value;
+    }
+    function calculateShift(shift) {
+      const v = values[shift];
+      const required = [v.start, v.end, v.runs, v.off, v.length];
+      const meters = v.start === null || v.end === null ? null : v.end - v.start;
 
-  var canStore = storageAvailable();
-
-  function saveValues() {
-    if (!canStore) return;
-    try {
-      var data = {};
-      for (var i = 0; i < EDITABLE_IDS.length; i++) {
-        var id = EDITABLE_IDS[i];
-        var el = document.getElementById(id);
-        if (el) data[id] = el.value;
+      let gap = null;
+      if (v.end !== null) {
+        if (v.end < 0) gap = null;
+        else if (v.end < 100) gap = 0;
+        else gap = Math.min(150, 5 * Math.floor(v.end / 100));
       }
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      showStatus('ذخیره شد ✓', true);
-    } catch (e) {
-      showStatus('ذخیره نشد', false);
-    }
-  }
 
-  function loadValues() {
-    if (!canStore) return;
-    try {
-      var raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      var data = JSON.parse(raw);
-      for (var i = 0; i < EDITABLE_IDS.length; i++) {
-        var id = EDITABLE_IDS[i];
-        if (data && data[id] !== undefined) {
-          var el = document.getElementById(id);
-          if (el) el.value = data[id];
-        }
+      let time3 = null;
+      if (meters !== null && v.runs !== null && gap !== null && v.off !== null && meters !== 0) {
+        const raw = ((12 * 60 - (v.runs * gap) - (v.off * 60)) / meters) * 3;
+        time3 = mround(raw, 5);
       }
-      showStatus('مقادیر قبلی بازیابی شد', true);
-    } catch (e) {}
-  }
 
-  var statusTimer = null;
-  function showStatus(msg, ok) {
-    var el = document.getElementById('saveStatus');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'save-status' + (ok ? ' ok' : '');
-    if (statusTimer) clearTimeout(statusTimer);
-    statusTimer = setTimeout(function () {
-      el.textContent = '';
-      el.className = 'save-status';
-    }, 1500);
-  }
+      let custom = null;
+      if (time3 !== null && v.length !== null) {
+        custom = mround((time3 / 3) * (v.length / 100), 5);
+      }
 
-  var COL_DAY   = ['d_start', 'd_end', 'd_runs', 'd_off', 'd_len'];
-  var COL_NIGHT = ['n_start', 'n_end', 'n_runs', 'n_off', 'n_len'];
-
-  function findIndex(arr, val) {
-    for (var i = 0; i < arr.length; i++) {
-      if (arr[i] === val) return i;
+      let timeText = "—";
+      if (custom !== null) {
+        const roundedMinutes = Math.round(custom);
+        const hours = Math.floor(roundedMinutes / 60);
+        const minutes = ((roundedMinutes % 60) + 60) % 60;
+        timeText = `${hours} ساعت و ${String(minutes).padStart(2, "0")} دقیقه`;
+      }
+      return { meters, gap, time3, custom, timeText };
     }
-    return -1;
-  }
-
-  function mround(value, multiple) {
-    return Math.round(value / multiple) * multiple;
-  }
-
-  function formatNumber(num) {
-    if (!isFinite(num)) return '—';
-    return parseFloat(num.toFixed(4)).toString();
-  }
-
-  // نمایش دقیقه به صورت ساعت:دقیقه (مثل 0:25)
-  function formatHoursHM(minutes) {
-    if (!isFinite(minutes)) return '—';
-    var h = Math.floor(minutes / 60);
-    var m = Math.round(minutes % 60);
-    return h + ':' + (m < 10 ? '0' + m : m);
-  }
-
-  function getVal(id) {
-    var v = parseFloat(document.getElementById(id).value);
-    return isNaN(v) ? 0 : v;
-  }
-
-  function calcBetweenByDepth(depth) {
-    if (depth <= 200) return 10;
-    if (depth <= 400) return 20;
-    if (depth <= 700) return 30;
-    if (depth <= 1000) return 45;
-    if (depth <= 1500) return 60;
-    return 90;
-  }
-
-  function calc(side) {
-    var start   = getVal(side + '_start');
-    var end     = getVal(side + '_end');
-    var shift   = getVal(side + '_shift');
-    var runs    = getVal(side + '_runs');
-    var off     = getVal(side + '_off');
-    var lenCm   = getVal(side + '_len');
-
-    var between = calcBetweenByDepth(end);
-    document.getElementById(side + '_between').value = between;
-
-    var meterage = end - start;
-    var available = shift * 60 - between * runs - off * 60;
-    var perMeter = meterage > 0 ? available / meterage : 0;
-
-    var out3 = mround(perMeter * 3, 5);
-    var lenMeter = lenCm / 100;
-    var outCustom = mround(perMeter * lenMeter, 5);
-
-    document.getElementById(side + '_meterage').textContent = formatNumber(meterage);
-    document.getElementById(side + '_out3').textContent = formatNumber(out3);
-    document.getElementById(side + '_outCustom').textContent = formatNumber(outCustom);
-    document.getElementById(side + '_outCustomHours').textContent = formatHoursHM(outCustom);
-  }
-
-  function calcAll() {
-    calc('d');
-    calc('n');
-  }
-
-  function selectField(el) {
-    if (el.readOnly) return;
-    try { el.select(); } catch (e) {}
-  }
-
-  function moveDownInColumn(el) {
-    var id = el.id || '';
-    var side = id.charAt(0);
-    var order = side === 'd' ? COL_DAY : COL_NIGHT;
-    var idx = findIndex(order, id);
-    if (idx === -1) return;
-
-    var nextIdx = idx + 1;
-    if (nextIdx >= order.length) nextIdx = 0;
-
-    var next = document.getElementById(order[nextIdx]);
-    if (next) {
-      next.focus();
-      setTimeout(function () { selectField(next); }, 10);
+    function recalculate() {
+      for (const shift of ["day", "night"]) {
+        const result = calculateShift(shift);
+        setText(`${shift}-meters`, fmt(result.meters));
+        setText(`${shift}-gap`, fmt(result.gap));
+        setText(`${shift}-time3`, fmt(result.time3));
+        setText(`${shift}-time-custom`, fmt(result.custom));
+        setText(`${shift}-time-text`, result.timeText);
+      }
     }
-  }
-
-  function setupInputs() {
-    var inputs = document.querySelectorAll('input');
-    var i;
-    for (i = 0; i < inputs.length; i++) {
-      (function (el) {
-        if (el.readOnly) {
-          el.addEventListener('keydown', function (e) {
-            var key = e.keyCode || e.which;
-            if (key !== 13) return;
-            if (e.preventDefault) e.preventDefault();
-            else e.returnValue = false;
-            moveDownInColumn(el);
-          });
-          return;
+    function saveValues() {
+      try { localStorage.setItem(storageKey, JSON.stringify(values)); } catch (_) {}
+    }
+    function loadValues() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (!saved) return;
+        for (const shift of ["day", "night"]) {
+          for (const key of Object.keys(defaults[shift])) {
+            if (saved[shift] && Object.prototype.hasOwnProperty.call(saved[shift], key)) {
+              const x = saved[shift][key];
+              values[shift][key] = x === null ? null : (Number.isFinite(Number(x)) ? Number(x) : defaults[shift][key]);
+            }
+          }
         }
-
-        el.addEventListener('input', function () {
-          calcAll();
-          saveValues();
-        });
-        el.addEventListener('change', function () {
-          calcAll();
-          saveValues();
-        });
-
-        el.addEventListener('focus', function () {
-          setTimeout(function () { selectField(el); }, 10);
-        });
-
-        el.addEventListener('click', function () {
-          setTimeout(function () { selectField(el); }, 10);
-        });
-
-        if ('ontouchstart' in window) {
-          el.addEventListener('touchstart', function () {
-            setTimeout(function () { selectField(el); }, 10);
-          }, false);
-        }
-
-        el.addEventListener('keydown', function (e) {
-          var key = e.keyCode || e.which;
-          if (key !== 13) return;
-          if (e.preventDefault) e.preventDefault();
-          else e.returnValue = false;
-          moveDownInColumn(el);
-        });
-      })(inputs[i]);
+      } catch (_) {}
     }
-  }
+    function syncInputs() {
+      document.querySelectorAll(".editable").forEach(input => {
+        const shift = input.dataset.shift;
+        const key = input.id.replace(`${shift}-`, "");
+        input.value = values[shift][key] === null ? "" : String(values[shift][key]);
+      });
+    }
+    function focusNext(current, direction) {
+      const shift = current.dataset.shift;
+      const peers = Array.from(document.querySelectorAll(`.editable[data-shift="${shift}"]`))
+        .sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+      const index = peers.indexOf(current);
+      const nextIndex = (index + direction + peers.length) % peers.length;
+      const next = peers[nextIndex];
+      if (next) {
+        next.focus();
+        next.select();
+      }
+    }
 
-  function init() {
+    document.querySelectorAll(".editable").forEach(input => {
+      input.addEventListener("input", () => {
+        const shift = input.dataset.shift;
+        const key = input.id.replace(`${shift}-`, "");
+        values[shift][key] = numberFromInput(input.value);
+        recalculate();
+        saveValues();
+      });
+      input.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          focusNext(input, event.shiftKey ? -1 : 1);
+        }
+      });
+    });
+
+    document.getElementById("reset").addEventListener("click", () => {
+      for (const shift of ["day", "night"]) values[shift] = { ...defaults[shift] };
+      syncInputs();
+      recalculate();
+      saveValues();
+      const status = document.getElementById("status");
+      status.textContent = "اعداد اولیه بازگردانده شد.";
+      setTimeout(() => { status.textContent = ""; }, 2500);
+    });
+    document.getElementById("print").addEventListener("click", () => window.print());
+
     loadValues();
-    setupInputs();
-    calcAll();
-  }
-
-  if (document.addEventListener) {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    window.attachEvent('onload', init);
-  }
-</script>
+    syncInputs();
+    recalculate();
+  </script>
 </body>
 </html>
